@@ -1,73 +1,42 @@
 ---
-summary: "An AI-assisted workspace that brings resume feedback and structured interview practice into one full-stack application."
+summary: "An editorial-grade resume diagnostics, JD matching, and voice-enabled interview practice studio built with React 19, Express, MongoDB, Groq, and Gemini."
 ---
 
 ## The problem
 
-Job seekers often need to work on two connected tasks: improving a resume for a role and preparing to explain their experience in an interview. VivaMind brings resume analysis and interview practice together so users can move from reviewing their resume to practicing role-specific questions in one place.
-
-The project is also published in its source repository as an AI Resume & Interview Assistant.
+Job seekers often work across disconnected tools: one to check ATS formatting, another to rewrite weak bullet points, and another to rehearse technical interviews. **Viva Mind** brings resume diagnostics, job-description alignment, and structured mock interviews into a single, distraction-free workspace.
 
 ## The product approach
 
-The experience is organized around two workflows:
+Designed in a **Warm Editorial & Paper** aesthetic (`#FAF9F6` alabaster paper, `Newsreader` serif + `JetBrains Mono` typography, and high-contrast Charcoal dark mode), the studio is organized around three core workflows:
 
-1. **Resume analysis:** Upload a PDF resume, receive an AI-generated score out of 100, then review strengths, weaknesses, and improvement suggestions.
-2. **Interview practice:** Choose a suggested role or enter a custom one. The app generates 15 questions—five each at easy, medium, and hard levels. Users answer one question at a time in a chat-style interface and receive a score, feedback, and a stronger-answer suggestion.
+1. **Resume Review & ATS Studio:** Upload a PDF or paste resume text with an optional target role and job description. A hybrid engine blends deterministic ATS checks (sections, quantified metrics, action verbs, formatting, and keyword overlap) with AI critique—plus an inline STAR/XYZ bullet rewriter, a tailored cover letter generator, printable PDF reports, and cryptographic read-only share links (`/shared/:token`).
+2. **Interview Practice Studio:** Generate 15 role-based or resume-grounded questions (5 Easy, 5 Medium, 5 Hard). Candidates can type or speak answers via **Groq Whisper** (`whisper-large-v3-turbo`) with a 2-minute timer, receive **SSE-streamed** grading with safe Markdown model answers, and trigger follow-up probing questions when a score falls below `7/10`.
+3. **Archive & Version Diff:** Revisit saved critiques and transcripts in a single-call indexed archive, track progress with an animated score-trend chart, resume incomplete interviews, and compare any two resume versions side by side.
 
-Signup and login keep the experience tied to a user, while history pages let users revisit earlier resume analyses and interview attempts. A responsive interface and dark-mode option support the surrounding workflow.
+## Architecture: hardened API, hybrid AI, and code-split UI
 
-## Architecture: separate the interface, API, and AI workflow
-
-The frontend is built with React 18, Vite, and Tailwind CSS. It communicates with a Node.js and Express API. The server organizes the application into routes, controllers, middleware, models, and services; the Gemini integration is kept in a service layer rather than being mixed into the page UI.
-
-MongoDB with Mongoose stores application data. Authentication uses JWT and bcrypt, and resume upload and analysis routes require authentication. The resume upload route uses upload middleware for the PDF before passing it to the controller.
-
-The main request paths look like this:
+The frontend uses **React 19**, **Vite**, **Framer Motion**, and **Lucide Icons** with route-level `React.lazy()` code-splitting (reducing the main entry bundle from `543 kB` to `191 kB`). The backend runs on **Node.js**, **Express**, and **MongoDB Atlas**.
 
 ```text
 Resume flow:
-React UI → authenticated Express upload route → upload middleware
-          → resume controller → Gemini service → analysis response/history
+React UI (SSE stream) -> Express (Helmet + Rate Limit + NoSQL Sanitizer + Auth)
+                      -> Deterministic ATS Scorer + Groq LLM (Gemini fallback)
+                      -> MongoDB Atlas (persisted JD Match + Share Token)
 
 Interview flow:
-React practice UI → authenticated Express interview route
-                  → interview controller → Gemini service
-                  → question set or answer feedback/history
+React UI (Text / MediaRecorder) -> Express (/transcribe | /evaluate-stream | /follow-up)
+                                -> Groq Whisper / Groq LLM (Gemini fallback)
+                                -> MongoDB Atlas + localStorage auto-save
 ```
 
-This separation gives the interface a focused job—collect inputs and present results—while the API coordinates authentication, uploads, model calls, and persistence.
+## Key engineering decisions
 
-## Designing the AI workflows
-
-### Make resume feedback actionable
-
-The analyzer returns more than a single score. It surfaces strengths, weaknesses, and suggestions, giving the user specific areas to review. The score is a way to summarize model feedback, not a guarantee of how an employer will evaluate a resume.
-
-### Give interview practice a clear rhythm
-
-The interview flow creates a defined set of 15 questions across three difficulty levels. Presenting one question at a time keeps the practice session conversational. After an answer, the app returns an evaluation and suggested improvement before moving on.
-
-### Keep AI calls behind the API
-
-The frontend talks to Express routes rather than directly to Gemini. That keeps provider integration in the backend service layer and allows the route/controller flow to enforce authentication before processing resume and interview requests.
-
-## Challenges and decisions
-
-- **Two different AI tasks need different output shapes.** Resume review needs a score and categorized feedback; answer review needs evaluation and a suggested stronger response. Keeping these as separate workflows makes the experience easier to understand.
-- **Resume uploads need a controlled path.** The upload route combines authentication with file-upload middleware before the controller handles the request.
-- **AI feedback needs human judgment.** A generated score or suggestion can be useful for iteration, but it should not be presented as an objective hiring outcome. Users should review suggestions and keep their own voice and accurate experience.
-- **A practice session should be reviewable.** Resume and interview history are part of the application so users can revisit their past work rather than treating every AI response as disposable.
-
-## Trade-offs
-
-- **Model responses can vary.** Gemini-generated questions and feedback depend on the prompt and model response. The app can organize and present that feedback, but it cannot make an AI evaluation equivalent to a human interviewer.
-- **External AI calls add a dependency.** Resume analysis and interview generation rely on the model service being available and responding successfully.
-- **Resume files contain personal information.** Upload and analysis are authenticated flows; handling resumes responsibly remains important throughout storage, logging, and retention.
-- **A score is easy to scan, but incomplete by itself.** The detailed feedback is more useful than treating a single number as the final assessment.
+- **Deterministic + AI Hybrid ATS Scoring:** Rather than relying solely on an LLM to guess an ATS score, `atsScorer.js` deterministically scores sections, metrics density, strong action verbs, contact formatting, and JD keyword overlap, then blends it 65/35 with qualitative AI feedback.
+- **Resilient Dual-Provider AI Pipeline:** Groq (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`) serves as the low-latency primary provider with automatic fallback to Google Gemini (`gemini-2.5-flash`, `gemini-2.0-flash`).
+- **Fast Single-Call Archive:** Compound `{ userId: 1, createdAt: -1 }` indexes, `.lean()` projections, and `$project` aggregations keep archive list loads around ~40 ms while fetching full critiques on demand.
+- **Defense-in-Depth Security:** Added `helmet()`, origin-restricted CORS, tiered `express-rate-limit` rules, recursive `$`/`.` key stripping against NoSQL injection, `ObjectId` validation, and strict `userId` ownership checks on all user resources.
 
 ## What I learned
 
-Adding an AI API is only one part of an AI product. The surrounding workflow matters just as much: secure the request, collect the right input, ask for a useful response shape, present the output in a way people can act on, and give them a way to return to previous work.
-
-VivaMind combines resume feedback and interview practice around that idea. It uses AI as a structured assistant for preparation—not as a replacement for the user’s judgment or authentic experience.
+Shipping an AI product reliably is mostly systems work around the model: deterministic scoring to keep numbers grounded, SSE streaming and auto-save so long sessions feel responsive and resilient, and strict input sanitization and ownership boundaries around user data.
