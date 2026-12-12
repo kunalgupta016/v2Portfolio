@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import LenisWrapper from "./components/LenisWrapper";
 import SnakeGame from "./components/SnakeGame"; // <-- Import SnakeGame
 import { usePrefersReducedMotion } from "../lib/hooks/usePrefersReducedMotion";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const PhysicsPlayground = dynamic(() => import("./components/PhysicsPlayground"), {
@@ -357,6 +358,9 @@ export default function RootLayout({ children }) {
           `}
         </Script>
         {/* --- CHATBASE SCRIPT END --- */}
+
+        {/* --- VERCEL ANALYTICS --- */}
+        <Analytics />
       </body>
     </html>
   );
