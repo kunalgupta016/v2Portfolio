@@ -34,7 +34,11 @@ export const metadata = {
   title: "Kunal Gupta | Full Stack, Quantum & Game Developer",
   description:
     "Portfolio of Kunal Gupta — Full Stack Developer, Quantum Engineer @ DRDO, Top 0.2% LeetCode problem solver, and interactive web & CV game creator.",
-  icons: { icon: "/icon.ico" },
+  icons: {
+    icon: "/images/kunal-portrait.jpg",
+    shortcut: "/images/kunal-portrait.jpg",
+    apple: "/images/kunal-portrait.jpg",
+  },
 };
 
 const themeInitScript = `
