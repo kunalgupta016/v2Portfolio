@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LuArrowUpRight } from "react-icons/lu";
 import Footer from "../components/Footer";
 import Navbar from "../components/Navbar";
 import { getBlogPosts } from "../../lib/blogs";
@@ -17,7 +18,7 @@ export default async function BlogsPage() {
       <Navbar />
       <main className="blogs-page section-tone-a">
         <div className="container-main">
-          <span className="eyebrow">( 04 ) — Notes & Ideas</span>
+          <span className="eyebrow">( Notes &amp; Ideas )</span>
           <h1 className="blogs-title">
             The <span className="gradient-text">Blog</span>
           </h1>
@@ -63,8 +64,11 @@ export default async function BlogsPage() {
                           </span>
                         ))}
                       </div>
-                      <span className="blog-read-link">
-                        Read article <span aria-hidden="true">↗</span>
+                      <span
+                        className="blog-read-link"
+                        style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+                      >
+                        Read article <LuArrowUpRight size={14} />
                       </span>
                     </div>
                   </Link>
@@ -72,7 +76,7 @@ export default async function BlogsPage() {
               })}
             </div>
           ) : (
-            <div className="blog-empty-state glass-card">
+            <div className="blog-empty-state paper-card">
               <span className="eyebrow">( Coming soon )</span>
               <h2>First post in progress</h2>
               <p>

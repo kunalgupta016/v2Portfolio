@@ -2,8 +2,10 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
+import { LuSun, LuMoon, LuArrowUpRight, LuMenu, LuX } from "react-icons/lu";
 import { smoothScrollToHash } from "../../lib/smoothScrollTo";
 import { profile } from "../../lib/data/profile";
+import { useTheme } from "./ThemeProvider";
 
 const navLinks = [
   { label: "Home", href: "#home" },
@@ -13,13 +15,14 @@ const navLinks = [
   { label: "Projects", href: "#projects" },
   { label: "Blogs", href: "/blogs" },
   { label: "Contact", href: "#contact" },
-  { label: "Resume", href: profile.resumeUrl, external: true },
 ];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const { theme, toggleTheme } = useTheme();
+
   const links = navLinks.map((link) => ({
     ...link,
     href:
@@ -30,241 +33,235 @@ export default function Navbar() {
   const homeHref = pathname === "/" ? "#home" : "/#home";
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <motion.nav
-      initial={{ y: -20, opacity: 0 }}
+    <motion.header
+      initial={{ y: -16, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      className="print:hidden"
       style={{
         position: "fixed",
         top: 0,
         left: 0,
-        width: "100%",
+        right: 0,
         zIndex: 100,
-        backdropFilter: scrolled ? "blur(16px)" : "blur(6px)",
-        backgroundColor: scrolled
-          ? "rgba(13,12,10,0.9)"
-          : "rgba(13,12,10,0.25)",
-        borderBottom: scrolled
-          ? "1px solid var(--border)"
-          : "1px solid transparent",
-        transition: "all 0.3s ease",
+        padding: scrolled ? "10px 18px" : "14px 24px",
+        transition: "padding 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+        pointerEvents: "none",
       }}
     >
-      <div
+      <nav
+        aria-label="Primary"
         style={{
-          maxWidth: 1100,
+          maxWidth: scrolled ? 1020 : 1120,
           margin: "0 auto",
+          padding: "10px 18px",
+          borderRadius: "var(--radius-full)",
+          backgroundColor: "var(--bg-nav)",
+          backdropFilter: "blur(14px)",
+          WebkitBackdropFilter: "blur(14px)",
+          border: "1px solid var(--border)",
+          boxShadow: "var(--card-shadow)",
           display: "flex",
-          justifyContent: "space-between",
           alignItems: "center",
-          padding: "16px 24px",
+          justifyContent: "space-between",
+          gap: 16,
+          pointerEvents: "auto",
+          transition: "all 0.35s cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
-        {/* Logo */}
+        {/* Monogram */}
         <a
           href={homeHref}
           onClick={(e) => smoothScrollToHash(e, homeHref)}
-          style={{ textDecoration: "none" }}
+          style={{
+            fontFamily: "var(--font-serif), Georgia, serif",
+            fontStyle: "italic",
+            fontSize: "1.45rem",
+            fontWeight: 600,
+            color: "var(--text-primary)",
+            letterSpacing: "-0.02em",
+            lineHeight: 1,
+          }}
         >
-          <span
-            style={{
-              fontFamily: "var(--font-serif), serif",
-              fontStyle: "italic",
-              fontSize: "1.4rem",
-              fontWeight: 600,
-              color: "var(--text-primary)",
-              letterSpacing: "-0.01em",
-            }}
-          >
-            Kunal
-          </span>
+          Kunal<span style={{ color: "var(--accent)" }}>.</span>
         </a>
 
-        {/* Desktop Links */}
+        {/* Desktop Nav Links */}
         <div
+          className="desktop-nav"
           style={{
             display: "flex",
-            gap: 32,
             alignItems: "center",
+            gap: 24,
           }}
-          className="desktop-nav"
         >
           {links.map((link) => (
-            <NavLink
+            <a
               key={link.label}
               href={link.href}
-              label={link.label}
-              external={link.external}
-            />
+              onClick={(e) => smoothScrollToHash(e, link.href)}
+              className="editorial-nav-link"
+              style={{
+                fontFamily: "var(--font-mono), monospace",
+                fontSize: "0.72rem",
+                fontWeight: 500,
+                letterSpacing: "0.09em",
+                textTransform: "uppercase",
+                color: "var(--text-secondary)",
+                padding: "4px 2px",
+                transition: "color 0.2s ease",
+              }}
+            >
+              {link.label}
+            </a>
           ))}
         </div>
 
-        {/* Mobile Toggle */}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="mobile-toggle"
-          aria-label="Toggle Menu"
-          style={{
-            display: "none",
-            background: "none",
-            border: "none",
-            cursor: "pointer",
-            padding: 8,
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-            <motion.span
-              animate={isOpen ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
-              style={{
-                width: 22,
-                height: 2,
-                background: "var(--text-primary)",
-                borderRadius: 2,
-                display: "block",
-              }}
-            />
-            <motion.span
-              animate={isOpen ? { opacity: 0 } : { opacity: 1 }}
-              style={{
-                width: 22,
-                height: 2,
-                background: "var(--text-primary)",
-                borderRadius: 2,
-                display: "block",
-              }}
-            />
-            <motion.span
-              animate={isOpen ? { rotate: -45, y: -7 } : { rotate: 0, y: 0 }}
-              style={{
-                width: 22,
-                height: 2,
-                background: "var(--text-primary)",
-                borderRadius: 2,
-                display: "block",
-              }}
-            />
-          </div>
-        </button>
-      </div>
+        {/* Right Controls: Theme Toggle + Resume CTA + Mobile Menu */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+            title={`Switch to ${theme === "light" ? "Warm Charcoal Dark" : "Warm Alabaster Light"} mode`}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: "50%",
+              border: "1px solid var(--border)",
+              background: "var(--bg-surface)",
+              color: "var(--text-primary)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              transition: "border-color 0.2s ease, transform 0.2s ease",
+            }}
+          >
+            {theme === "light" ? <LuMoon size={15} /> : <LuSun size={15} />}
+          </button>
 
-      {/* Mobile Menu */}
+          <a
+            href={profile.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="desktop-resume-btn"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "8px 15px",
+              borderRadius: "var(--radius-full)",
+              background: "var(--accent)",
+              color: "var(--accent-contrast)",
+              fontSize: "0.78rem",
+              fontWeight: 600,
+              whiteSpace: "nowrap",
+              transition: "background-color 0.2s ease, transform 0.2s ease",
+            }}
+          >
+            Resume <LuArrowUpRight size={14} />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setIsOpen((v) => !v)}
+            className="mobile-toggle"
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            style={{
+              display: "none",
+              width: 36,
+              height: 36,
+              borderRadius: "50%",
+              border: "1px solid var(--border)",
+              background: "var(--bg-surface)",
+              color: "var(--text-primary)",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+          >
+            {isOpen ? <LuX size={16} /> : <LuMenu size={16} />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             style={{
-              overflow: "hidden",
-              borderTop: "1px solid var(--border)",
-              backgroundColor: "rgba(10,10,11,0.95)",
+              marginTop: 8,
+              borderRadius: "var(--radius-lg)",
+              background: "var(--bg-surface)",
+              border: "1px solid var(--border)",
+              boxShadow: "var(--card-shadow-hover)",
+              padding: "16px 20px",
+              pointerEvents: "auto",
             }}
-            className="mobile-menu"
           >
-            <div
-              style={{
-                padding: "16px 24px",
-                display: "flex",
-                flexDirection: "column",
-                gap: 16,
-              }}
-            >
-              {links.map((link, i) => (
-                <motion.a
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              {links.map((link) => (
+                <a
                   key={link.label}
                   href={link.href}
-                  target={link.external ? "_blank" : undefined}
-                  rel={link.external ? "noopener noreferrer" : undefined}
                   onClick={(e) => {
                     setIsOpen(false);
                     smoothScrollToHash(e, link.href);
                   }}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05 }}
                   style={{
-                    color: "var(--text-secondary)",
-                    fontSize: "1rem",
-                    textDecoration: "none",
-                    padding: "8px 0",
-                    transition: "color 0.2s",
+                    fontFamily: "var(--font-mono), monospace",
+                    fontSize: "0.82rem",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.08em",
+                    color: "var(--text-primary)",
+                    padding: "6px 0",
+                    borderBottom: "1px solid var(--border)",
                   }}
-                  onMouseEnter={(e) =>
-                    (e.target.style.color = "var(--text-primary)")
-                  }
-                  onMouseLeave={(e) =>
-                    (e.target.style.color = "var(--text-secondary)")
-                  }
                 >
                   {link.label}
-                </motion.a>
+                </a>
               ))}
+              <a
+                href={profile.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsOpen(false)}
+                className="btn-editorial-primary"
+                style={{ marginTop: 4 }}
+              >
+                View Resume <LuArrowUpRight size={15} />
+              </a>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
       <style jsx global>{`
-        @media (max-width: 768px) {
-          .desktop-nav {
+        .editorial-nav-link:hover {
+          color: var(--accent) !important;
+        }
+        @media (max-width: 880px) {
+          .desktop-nav,
+          .desktop-resume-btn {
             display: none !important;
           }
           .mobile-toggle {
-            display: block !important;
+            display: inline-flex !important;
           }
         }
       `}</style>
-    </motion.nav>
-  );
-}
-
-function NavLink({ href, label, external }) {
-  return (
-    <a
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      onClick={(e) => smoothScrollToHash(e, href)}
-      style={{
-        color: "var(--text-secondary)",
-        fontFamily: "var(--font-mono), monospace",
-        fontSize: "0.75rem",
-        fontWeight: 500,
-        letterSpacing: "0.08em",
-        textTransform: "uppercase",
-        textDecoration: "none",
-        position: "relative",
-        padding: "4px 0",
-        transition: "color 0.2s",
-      }}
-      onMouseEnter={(e) => {
-        e.target.style.color = "var(--text-primary)";
-        e.target.querySelector("span").style.width = "100%";
-      }}
-      onMouseLeave={(e) => {
-        e.target.style.color = "var(--text-secondary)";
-        e.target.querySelector("span").style.width = "0%";
-      }}
-    >
-      {label}
-      <span
-        style={{
-          position: "absolute",
-          bottom: 0,
-          left: 0,
-          width: "0%",
-          height: 1,
-          backgroundColor: "var(--accent)",
-          transition: "width 0.3s ease",
-        }}
-      />
-    </a>
+    </motion.header>
   );
 }

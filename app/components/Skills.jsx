@@ -1,90 +1,185 @@
 "use client";
-import { motion } from "framer-motion";
-import RevealHeading from "./RevealHeading";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { skillCategories } from "../../lib/data/skills";
+import { usePrefersReducedMotion } from "../../lib/hooks/usePrefersReducedMotion";
+import SplitText from "./reactbits/SplitText";
+import ScrollVelocity from "./reactbits/ScrollVelocity";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export default function Skills() {
+  const gridRef = useRef(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  const allSkills = skillCategories.flatMap((cat) => cat.skills);
+
+  useEffect(() => {
+    if (prefersReducedMotion || !gridRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        ".skill-cat-card",
+        { opacity: 0, y: 22 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: gridRef.current,
+            start: "top 82%",
+            once: true,
+          },
+        }
+      );
+    }, gridRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
+
   return (
-    <section id="skills" className="section-padding section-tone-b">
+    <section id="skills" className="section-padding section-tone-a">
       <div className="container-main">
-        <RevealHeading
-          eyebrow="( 02 ) — Capabilities"
+        <div className="eyebrow">( 02 ) — Capabilities</div>
+        <SplitText
+          as="h2"
           text="Skills &"
           accent="Tools"
           style={{
-            fontFamily: "var(--font-serif), sans-serif",
-            fontSize: "clamp(2rem, 4vw, 2.75rem)",
-            fontWeight: 700,
-            letterSpacing: "-0.02em",
-            marginBottom: 48,
+            fontFamily: "var(--font-serif), Georgia, serif",
+            fontSize: "clamp(2.2rem, 4.8vw, 3.25rem)",
+            fontWeight: 600,
+            letterSpacing: "-0.025em",
+            marginBottom: 32,
+            color: "var(--text-primary)",
           }}
         />
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
-          {skillCategories.map((category, catIndex) => (
-            <motion.div
-              key={category.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: catIndex * 0.1 }}
-            >
-              <h3
+        {/* React Bits ScrollVelocity Kinetic Tech Strip */}
+        <div
+          style={{
+            marginBottom: 36,
+            padding: "14px 0",
+            borderTop: "1px solid var(--border)",
+            borderBottom: "1px solid var(--border)",
+          }}
+        >
+          <ScrollVelocity baseVelocity={14}>
+            {allSkills.map((skill) => (
+              <div
+                key={skill.name}
                 style={{
-                  fontSize: "0.85rem",
-                  fontWeight: 500,
-                  color: "var(--text-muted)",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.1em",
-                  marginBottom: 16,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 9,
+                  padding: "8px 16px",
+                  borderRadius: "var(--radius-full)",
+                  background: "var(--bg-surface)",
+                  border: "1px solid var(--border)",
+                  fontFamily: "var(--font-mono), monospace",
+                  fontSize: "0.76rem",
+                  color: "var(--text-primary)",
+                  whiteSpace: "nowrap",
                 }}
               >
-                {category.title}
-              </h3>
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: 18,
+                    height: 18,
+                    borderRadius: skill.iconBg ? "50%" : 0,
+                    backgroundColor: skill.iconBg || "transparent",
+                    padding: skill.iconBg ? 2 : 0,
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={skill.icon}
+                    alt={skill.name}
+                    width={skill.iconBg ? 12 : 16}
+                    height={skill.iconBg ? 12 : 16}
+                    style={{ objectFit: "contain" }}
+                    loading="lazy"
+                  />
+                </span>
+                {skill.name}
+              </div>
+            ))}
+          </ScrollVelocity>
+        </div>
+
+        {/* Categorized Paper Matrix */}
+        <div
+          ref={gridRef}
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+            gap: 16,
+          }}
+        >
+          {skillCategories.map((category, idx) => (
+            <div
+              key={category.title}
+              className="paper-card skill-cat-card"
+              style={{ padding: 22 }}
+            >
               <div
                 style={{
                   display: "flex",
-                  flexWrap: "wrap",
-                  gap: 12,
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginBottom: 16,
+                  paddingBottom: 10,
+                  borderBottom: "1px solid var(--border)",
                 }}
               >
-                {category.skills.map((skill, i) => (
-                  <motion.div
+                <h3
+                  style={{
+                    fontFamily: "var(--font-mono), monospace",
+                    fontSize: "0.74rem",
+                    fontWeight: 600,
+                    color: "var(--text-primary)",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.1em",
+                  }}
+                >
+                  {category.title}
+                </h3>
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono), monospace",
+                    fontSize: "0.68rem",
+                    color: "var(--accent)",
+                  }}
+                >
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 9 }}>
+                {category.skills.map((skill) => (
+                  <div
                     key={skill.name}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{
-                      duration: 0.3,
-                      delay: catIndex * 0.1 + i * 0.04,
-                    }}
+                    className="skill-pill"
                     style={{
-                      display: "flex",
+                      display: "inline-flex",
                       alignItems: "center",
-                      gap: 10,
-                      padding: "10px 18px",
+                      gap: 8,
+                      padding: "7px 13px",
                       borderRadius: "var(--radius-full)",
-                      backgroundColor: "var(--bg-surface)",
+                      background: "var(--bg-elevated)",
                       border: "1px solid var(--border)",
-                      fontSize: "0.875rem",
-                      color: "var(--text-secondary)",
+                      fontSize: "0.83rem",
                       fontWeight: 500,
-                      cursor: "default",
-                      transition: "all 0.3s ease",
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = "var(--accent)";
-                      e.currentTarget.style.color = "var(--text-primary)";
-                      e.currentTarget.style.backgroundColor =
-                        "var(--bg-elevated)";
-                      e.currentTarget.style.transform = "translateY(-2px)";
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = "var(--border)";
-                      e.currentTarget.style.color = "var(--text-secondary)";
-                      e.currentTarget.style.backgroundColor =
-                        "var(--bg-surface)";
-                      e.currentTarget.style.transform = "translateY(0)";
+                      color: "var(--text-secondary)",
+                      transition: "all 0.22s ease",
                     }}
                   >
                     <span
@@ -92,30 +187,40 @@ export default function Skills() {
                         display: "inline-flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        width: 20,
-                        height: 20,
+                        width: 18,
+                        height: 18,
                         borderRadius: skill.iconBg ? "50%" : 0,
                         backgroundColor: skill.iconBg || "transparent",
                         padding: skill.iconBg ? 2 : 0,
                       }}
                     >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={skill.icon}
                         alt={skill.name}
-                        width={skill.iconBg ? 14 : 20}
-                        height={skill.iconBg ? 14 : 20}
+                        width={skill.iconBg ? 12 : 16}
+                        height={skill.iconBg ? 12 : 16}
                         style={{ objectFit: "contain" }}
                         loading="lazy"
                       />
                     </span>
                     {skill.name}
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
+
+      <style jsx global>{`
+        .skill-pill:hover {
+          border-color: var(--accent) !important;
+          color: var(--text-primary) !important;
+          background: var(--accent-dim) !important;
+          transform: translateY(-1px);
+        }
+      `}</style>
     </section>
   );
 }

@@ -2,94 +2,129 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import ProjectCard from "./ProjectCard";
-import RevealHeading from "./RevealHeading";
 import ProjectModal from "./ProjectModal";
-import { webApps, cvProjects } from "../../lib/data/projects";
+import SplitText from "./reactbits/SplitText";
+import { webApps, gamesProjects, cvProjects } from "../../lib/data/projects";
+
+const INITIAL_VISIBLE = 3;
 
 const tabs = [
-  { id: "webapps", label: "Web Applications" },
-  { id: "cv", label: "Computer Vision / Python" },
+  { id: "webapps", label: "Web Applications", count: webApps.length },
+  { id: "games", label: "Games", count: gamesProjects.length },
+  { id: "cv", label: "Computer Vision / Python", count: cvProjects.length },
 ];
 
-export default function Projects() {
+export default function ProjectsSection() {
   const [activeTab, setActiveTab] = useState("webapps");
+  const [showAll, setShowAll] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
-  const projects = activeTab === "webapps" ? webApps : cvProjects;
+  const allProjects =
+    activeTab === "webapps"
+      ? webApps
+      : activeTab === "games"
+        ? gamesProjects
+        : cvProjects;
+  const projects = showAll ? allProjects : allProjects.slice(0, INITIAL_VISIBLE);
+  const hasMore = allProjects.length > INITIAL_VISIBLE;
 
   return (
     <section id="projects" className="section-padding section-tone-b">
       <div className="container-main">
-        <RevealHeading
-          eyebrow="( 05 ) — Selected Work"
-          text="My Projects"
+        <div className="eyebrow">( 05 ) — Selected Work</div>
+        <SplitText
+          as="h2"
+          text="Selected"
           accent="Projects"
           style={{
-            fontFamily: "var(--font-serif), sans-serif",
-            fontSize: "clamp(2rem, 4vw, 2.75rem)",
-            fontWeight: 700,
-            letterSpacing: "-0.02em",
-            marginBottom: 40,
+            fontFamily: "var(--font-serif), Georgia, serif",
+            fontSize: "clamp(2.2rem, 4.8vw, 3.25rem)",
+            fontWeight: 600,
+            letterSpacing: "-0.025em",
+            marginBottom: 28,
+            color: "var(--text-primary)",
           }}
         />
 
-        {/* Tab Switcher */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4, delay: 0.1 }}
+        {/* Framer Motion layoutId Tab Switcher */}
+        <div
           style={{
             display: "inline-flex",
+            flexWrap: "wrap",
+            gap: 4,
             borderRadius: "var(--radius-full)",
             backgroundColor: "var(--bg-surface)",
             border: "1px solid var(--border)",
             padding: 4,
-            marginBottom: 40,
+            marginBottom: 38,
+            boxShadow: "var(--card-shadow)",
           }}
         >
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              style={{
-                padding: "8px 24px",
-                borderRadius: "var(--radius-full)",
-                border: "none",
-                cursor: "pointer",
-                fontSize: "0.875rem",
-                fontWeight: 500,
-                transition: "all 0.3s ease",
-                backgroundColor:
-                  activeTab === tab.id ? "var(--accent)" : "transparent",
-                color:
-                  activeTab === tab.id ? "#0A0A0B" : "var(--text-secondary)",
-              }}
-              onMouseEnter={(e) => {
-                if (activeTab !== tab.id)
-                  e.target.style.color = "var(--text-primary)";
-              }}
-              onMouseLeave={(e) => {
-                if (activeTab !== tab.id)
-                  e.target.style.color = "var(--text-secondary)";
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </motion.div>
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setShowAll(false);
+                }}
+                style={{
+                  position: "relative",
+                  padding: "8px 20px",
+                  borderRadius: "var(--radius-full)",
+                  border: "none",
+                  background: "transparent",
+                  cursor: "pointer",
+                  fontSize: "0.85rem",
+                  fontWeight: 600,
+                  color: active ? "var(--accent-contrast)" : "var(--text-secondary)",
+                  transition: "color 0.25s ease",
+                  zIndex: 1,
+                }}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="project-tab-pill"
+                    transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      borderRadius: "var(--radius-full)",
+                      backgroundColor: "var(--accent)",
+                      zIndex: -1,
+                    }}
+                  />
+                )}
+                {tab.label}{" "}
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono), monospace",
+                    fontSize: "0.72rem",
+                    opacity: 0.85,
+                    marginLeft: 4,
+                  }}
+                >
+                  ({tab.count})
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-        {/* Project list — editorial full-width rows, alternating sides */}
+        {/* Sticky-Stacking Project Rows */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.3 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             style={{
               display: "flex",
               flexDirection: "column",
-              gap: 28,
+              gap: 32,
+              paddingBottom: activeTab === "webapps" ? 24 : 0,
             }}
           >
             {projects.map((project, i) => (
@@ -97,11 +132,38 @@ export default function Projects() {
                 key={project.slug}
                 project={project}
                 index={i}
+                total={projects.length}
                 onOpenDetails={() => setSelectedProject(project)}
+                enableSticky={projects.length > 1}
               />
             ))}
           </motion.div>
         </AnimatePresence>
+
+        {hasMore && (
+          <div style={{ display: "flex", justifyContent: "center", marginTop: 28 }}>
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              style={{
+                padding: "12px 28px",
+                borderRadius: "var(--radius-full)",
+                border: "1px solid var(--border)",
+                backgroundColor: "var(--bg-surface)",
+                color: "var(--text-primary)",
+                fontSize: "0.88rem",
+                fontWeight: 600,
+                cursor: "pointer",
+                boxShadow: "var(--card-shadow)",
+                transition: "transform 0.2s ease, border-color 0.2s ease",
+              }}
+            >
+              {showAll
+                ? "Show Fewer Projects"
+                : `More Projects (+${allProjects.length - INITIAL_VISIBLE})`}
+            </button>
+          </div>
+        )}
       </div>
 
       <AnimatePresence>

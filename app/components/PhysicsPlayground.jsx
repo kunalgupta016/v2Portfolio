@@ -1,12 +1,9 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-// A small, contained Matter.js easter egg — draggable shapes bouncing in a
-// bounded box. Not used for any core layout or critical-path animation, per
-// the brief's scoping for Matter.js.
 const WIDTH = 320;
 const HEIGHT = 380;
-const COLORS = ["#A78BFA", "#4ade80", "#fbbf24", "#f87171", "#60a5fa"];
+const COLORS = ["#C2410C", "#EA580C", "#15803D", "#B45309", "#57534E"];
 
 export default function PhysicsPlayground() {
   const containerRef = useRef(null);
@@ -23,7 +20,7 @@ export default function PhysicsPlayground() {
         Matter;
 
       engine = Engine.create();
-      engine.gravity.y = 0.6;
+      engine.gravity.y = 0.65;
 
       render = Render.create({
         element: containerRef.current,
@@ -31,7 +28,7 @@ export default function PhysicsPlayground() {
         options: {
           width: WIDTH,
           height: HEIGHT,
-          background: "transparent",
+          background: "#141210",
           wireframes: false,
         },
       });
@@ -46,17 +43,17 @@ export default function PhysicsPlayground() {
 
       const shapes = Array.from({ length: 14 }, (_, i) => {
         const x = 40 + Math.random() * (WIDTH - 80);
-        const y = 20 + Math.random() * 100;
+        const y = 20 + Math.random() * 110;
         const color = COLORS[i % COLORS.length];
-        return Math.random() > 0.5
+        return Math.random() > 0.45
           ? Bodies.circle(x, y, 12 + Math.random() * 10, {
-              restitution: 0.6,
-              friction: 0.15,
+              restitution: 0.62,
+              friction: 0.14,
               render: { fillStyle: color },
             })
           : Bodies.rectangle(x, y, 24, 24, {
-              restitution: 0.5,
-              friction: 0.2,
+              restitution: 0.55,
+              friction: 0.18,
               render: { fillStyle: color },
             });
       });
@@ -85,11 +82,10 @@ export default function PhysicsPlayground() {
       if (runner) MatterRef?.Runner?.stop?.(runner);
       if (engine) MatterRef?.Engine?.clear?.(engine);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
       <div
         ref={containerRef}
         style={{
@@ -97,11 +93,17 @@ export default function PhysicsPlayground() {
           height: HEIGHT,
           borderRadius: 12,
           overflow: "hidden",
-          border: "1px solid rgba(255, 90, 54, 0.3)",
+          border: "1px solid var(--border)",
         }}
       />
-      <span style={{ fontSize: "0.75rem", color: "#888" }}>
-        Drag the shapes around
+      <span
+        style={{
+          fontFamily: "var(--font-mono), monospace",
+          fontSize: "0.72rem",
+          color: "var(--text-muted)",
+        }}
+      >
+        Drag and toss the shapes around
       </span>
     </div>
   );

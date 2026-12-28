@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useEffect } from "react";
+import { LuX, LuArrowUpRight, LuArrowRight, LuDownload } from "react-icons/lu";
 
 export default function ProjectModal({ project, onClose }) {
   useEffect(() => {
@@ -21,7 +22,7 @@ export default function ProjectModal({ project, onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.22 }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -29,32 +30,32 @@ export default function ProjectModal({ project, onClose }) {
       style={{
         position: "fixed",
         inset: 0,
-        backgroundColor: "rgba(0,0,0,0.85)",
+        backgroundColor: "rgba(20, 18, 16, 0.82)",
+        backdropFilter: "blur(8px)",
         zIndex: 99999,
         display: "flex",
         alignItems: "flex-start",
         justifyContent: "center",
-        padding: "48px 20px",
+        padding: "44px 18px",
         overflowY: "auto",
       }}
     >
       <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 16, scale: 0.98 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
+        exit={{ opacity: 0, y: 14, scale: 0.98 }}
+        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
         data-lenis-prevent
+        className="paper-card"
         style={{
           position: "relative",
           width: "100%",
-          maxWidth: 860,
-          backgroundColor: "var(--bg-surface)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius-lg)",
-          padding: 40,
+          maxWidth: 880,
+          padding: 36,
         }}
       >
         <button
+          type="button"
           onClick={onClose}
           aria-label="Close project details"
           style={{
@@ -66,24 +67,26 @@ export default function ProjectModal({ project, onClose }) {
             borderRadius: "50%",
             border: "1px solid var(--border)",
             background: "var(--bg-elevated)",
-            color: "var(--text-secondary)",
+            color: "var(--text-primary)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             cursor: "pointer",
-            fontSize: "1.1rem",
           }}
         >
-          ✕
+          <LuX size={16} />
         </button>
 
         <div className="eyebrow">
-          {project.type === "download" ? "Case Study — Downloadable" : "Case Study"}
+          {project.type === "download" ? "Desktop CV — Downloadable" : "Project Preview"}
         </div>
 
         <h3
           style={{
-            fontFamily: "var(--font-serif), serif",
+            fontFamily: "var(--font-serif), Georgia, serif",
             fontSize: "clamp(1.75rem, 4vw, 2.5rem)",
             fontWeight: 600,
-            letterSpacing: "-0.01em",
+            letterSpacing: "-0.02em",
             marginBottom: 20,
             color: "var(--text-primary)",
           }}
@@ -97,7 +100,7 @@ export default function ProjectModal({ project, onClose }) {
               display: "grid",
               gridTemplateColumns: images.length > 1 ? "1fr 1fr" : "1fr",
               gap: 12,
-              marginBottom: 28,
+              marginBottom: 24,
             }}
             className="project-modal-gallery"
           >
@@ -111,7 +114,11 @@ export default function ProjectModal({ project, onClose }) {
                   borderRadius: "var(--radius-md)",
                   overflow: "hidden",
                   border: "1px solid var(--border)",
-                  gridColumn: images.length > 1 && i === 0 && images.length % 2 !== 0 ? "1 / -1" : "auto",
+                  background: "var(--bg-elevated)",
+                  gridColumn:
+                    images.length > 1 && i === 0 && images.length % 2 !== 0
+                      ? "1 / -1"
+                      : "auto",
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -128,24 +135,26 @@ export default function ProjectModal({ project, onClose }) {
 
         <p
           style={{
-            fontSize: "1rem",
+            fontSize: "0.98rem",
             lineHeight: 1.75,
             color: "var(--text-secondary)",
-            marginBottom: 24,
+            marginBottom: 22,
           }}
         >
           {project.description}
         </p>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 28 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 26 }}>
           {project.tech.map((tech) => (
             <span
               key={tech}
               style={{
-                fontSize: "0.75rem",
+                fontFamily: "var(--font-mono), monospace",
+                fontSize: "0.72rem",
                 padding: "4px 12px",
                 borderRadius: "var(--radius-full)",
                 backgroundColor: "var(--accent-dim)",
+                border: "1px solid var(--accent-border)",
                 color: "var(--accent)",
                 fontWeight: 500,
               }}
@@ -161,44 +170,26 @@ export default function ProjectModal({ project, onClose }) {
               href={project.downloadUrl}
               target="_blank"
               rel="noopener noreferrer"
+              className="btn-editorial-primary"
+              style={{ width: "fit-content" }}
+            >
+              <LuDownload size={15} /> Download for {project.os}
+            </a>
+            <span
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 8,
-                padding: "10px 22px",
-                borderRadius: "var(--radius-full)",
-                backgroundColor: "var(--accent)",
-                color: "#0A0A0B",
-                fontWeight: 600,
-                fontSize: "0.9rem",
-                width: "fit-content",
+                fontFamily: "var(--font-mono), monospace",
+                fontSize: "0.74rem",
+                color: "var(--text-muted)",
               }}
             >
-              ⬇ Download for {project.os}
-            </a>
-            <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-              {project.fileName} · ~{project.fileSizeMB}MB · no live demo, runs locally
+              {project.fileName} · ~{project.fileSizeMB}MB · runs locally
             </span>
           </div>
         ) : (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
             {project.caseStudy && (
-              <Link
-                href={`/projects/${project.slug}`}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "10px 22px",
-                  borderRadius: "var(--radius-full)",
-                  border: "1px solid var(--border)",
-                  color: "var(--text-primary)",
-                  fontWeight: 600,
-                  fontSize: "0.9rem",
-                  width: "fit-content",
-                }}
-              >
-                Read Case Study →
+              <Link href={`/projects/${project.slug}`} className="btn-editorial-secondary">
+                Read Case Study <LuArrowRight size={15} />
               </Link>
             )}
             {project.link && (
@@ -206,20 +197,9 @@ export default function ProjectModal({ project, onClose }) {
                 href={project.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "10px 22px",
-                  borderRadius: "var(--radius-full)",
-                  backgroundColor: "var(--accent)",
-                  color: "#0A0A0B",
-                  fontWeight: 600,
-                  fontSize: "0.9rem",
-                  width: "fit-content",
-                }}
+                className="btn-editorial-primary"
               >
-                Visit Live Site →
+                Visit Live Site <LuArrowUpRight size={15} />
               </a>
             )}
           </div>

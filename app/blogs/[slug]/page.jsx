@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { LuArrowLeft } from "react-icons/lu";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
+import AuthorAvatar from "../../components/AuthorAvatar";
 import { getBlogPost, getBlogPosts } from "../../../lib/blogs";
 
 export async function generateStaticParams() {
@@ -42,7 +44,7 @@ export default async function BlogArticlePage({ params }) {
         <div className="blog-article-shell">
           <header className="blog-article-header">
             <Link className="blog-back-link" href="/blogs">
-              <span aria-hidden="true">←</span> Back to all stories
+              <LuArrowLeft size={14} /> Back to all stories
             </Link>
 
             <div className="blog-article-kicker">
@@ -54,9 +56,7 @@ export default async function BlogArticlePage({ params }) {
             <p className="blog-article-description">{post.description}</p>
 
             <div className="blog-author-row">
-              <div className="blog-author-avatar" aria-hidden="true">
-                K
-              </div>
+              <AuthorAvatar alt="Kunal Gupta" />
               <div className="blog-author-info">
                 <span className="blog-author-name">Kunal Gupta</span>
                 <span className="blog-article-meta">

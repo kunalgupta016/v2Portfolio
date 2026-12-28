@@ -4,31 +4,40 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { LuArrowRight, LuGamepad2, LuMagnet, LuSparkles } from "react-icons/lu";
 import { smoothScrollToHash } from "../../lib/smoothScrollTo";
 import { usePrefersReducedMotion } from "../../lib/hooks/usePrefersReducedMotion";
-import Magnetic from "./Magnetic";
+import SplitText from "./reactbits/SplitText";
+import BlurText from "./reactbits/BlurText";
 
 const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
 
-const roles = ["Full Stack Developer", "Game Creator", "Problem Solver"];
-const NAME = "Kunal Gupta";
+const roles = [
+  "Full Stack Developer",
+  "Quantum Engineer @ DRDO",
+  "Game & CV Creator",
+  "Top 0.2% LeetCode Solver",
+];
 
 export default function HeroSection() {
   const [roleIndex, setRoleIndex] = useState(0);
   const [text, setText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const sectionRef = useRef(null);
-  const glowRef = useRef(null);
-  const nameRef = useRef(null);
+  const textColRef = useRef(null);
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  // Typewriter for the role line.
+  // Typewriter cycling
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setText(roles[0]);
+      return;
+    }
     const currentRole = roles[roleIndex];
     let timeout;
 
     if (!isDeleting && text === currentRole) {
-      timeout = setTimeout(() => setIsDeleting(true), 2000);
+      timeout = setTimeout(() => setIsDeleting(true), 1900);
     } else if (isDeleting && text === "") {
       setIsDeleting(false);
       setRoleIndex((prev) => (prev + 1) % roles.length);
@@ -41,58 +50,21 @@ export default function HeroSection() {
               : currentRole.substring(0, text.length + 1)
           );
         },
-        isDeleting ? 40 : 80
+        isDeleting ? 34 : 68
       );
     }
 
     return () => clearTimeout(timeout);
-  }, [text, isDeleting, roleIndex]);
+  }, [text, isDeleting, roleIndex, prefersReducedMotion]);
 
-  // Kinetic name reveal — split into characters and stagger them in.
+  // Subtle GPU scroll parallax on the hero text column
   useEffect(() => {
-    if (!nameRef.current) return;
-    const chars = nameRef.current.querySelectorAll(".hero-char");
-    if (prefersReducedMotion) {
-      gsap.set(chars, { opacity: 1, y: 0 });
-      return;
-    }
-    gsap.fromTo(
-      chars,
-      { opacity: 0, y: 40, rotateX: -60 },
-      {
-        opacity: 1,
-        y: 0,
-        rotateX: 0,
-        duration: 0.8,
-        ease: "back.out(1.7)",
-        stagger: 0.035,
-        delay: 0.3,
-      }
-    );
-  }, [prefersReducedMotion]);
-
-  // Scroll parallax — background glow and 3D layer drift at different
-  // speeds than the foreground text as the user scrolls past the hero.
-  useEffect(() => {
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !sectionRef.current || !textColRef.current) return;
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
-      gsap.to(glowRef.current, {
-        yPercent: 40,
-        scale: 1.15,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        },
-      });
-
-      gsap.to(".hero-content", {
-        yPercent: -25,
-        opacity: 0.2,
+      gsap.to(textColRef.current, {
+        yPercent: -10,
         ease: "none",
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -110,202 +82,248 @@ export default function HeroSection() {
     <section
       id="home"
       ref={sectionRef}
+      className="section-tone-a"
       style={{
         minHeight: "100vh",
         display: "flex",
         alignItems: "center",
-        justifyContent: "center",
+        padding: "112px 24px 72px",
         position: "relative",
         overflow: "hidden",
-        padding: "0 24px",
       }}
     >
-      {/* 3D / gradient background layer */}
-      <HeroScene />
-
-      {/* Soft radial glow (parallax layer) */}
-      <div
-        ref={glowRef}
-        style={{
-          position: "absolute",
-          top: "30%",
-          left: "50%",
-          transform: "translate(-50%, -50%)",
-          width: 600,
-          height: 600,
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, var(--accent-dim) 0%, transparent 70%)",
-          pointerEvents: "none",
-          filter: "blur(60px)",
-        }}
-      />
-
-      <div
-        className="hero-content"
-        style={{
-          textAlign: "center",
-          position: "relative",
-          zIndex: 1,
-          maxWidth: 700,
-          margin: "0 auto",
-        }}
-      >
-        {/* Greeting */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="eyebrow"
-          style={{ justifyContent: "center", marginBottom: 20 }}
+      <div className="container-main">
+        <div
+          className="hero-split-grid"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1.15fr) minmax(0, 0.95fr)",
+            gap: 48,
+            alignItems: "center",
+          }}
         >
-          Portfolio / 2026
-        </motion.div>
+          {/* Left Column — Editorial Identity */}
+          <div ref={textColRef} style={{ minWidth: 0 }}>
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="eyebrow"
+            >
+              ( 00 ) — Portfolio / 2026
+            </motion.div>
 
-          {/* Kinetic Name */}
-          <h1
-            ref={nameRef}
-            style={{
-              fontFamily: "var(--font-serif), serif",
-              fontSize: "clamp(2.75rem, 7vw, 5.5rem)",
-              fontWeight: 600,
-              letterSpacing: "-0.02em",
-              lineHeight: 1.05,
-              marginBottom: 16,
-              perspective: 400,
-            }}
-          >
-            {NAME.split("").map((char, i) => (
-              <span
-                key={i}
-                className="hero-char"
-                style={{
-                  display: "inline-block",
-                  color: i >= 6 ? "var(--accent)" : "var(--text-primary)",
-                  whiteSpace: "pre",
-                }}
-              >
-                {char}
-              </span>
-            ))}
-          </h1>
-
-          {/* Typewriter */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            style={{
-              fontSize: "1.25rem",
-              color: "var(--text-secondary)",
-              marginBottom: 40,
-              minHeight: "1.8em",
-            }}
-          >
-            {text}
-            <span
+            <h1
               style={{
-                display: "inline-block",
-                width: 2,
-                height: "1.2em",
-                backgroundColor: "var(--accent)",
-                marginLeft: 2,
-                verticalAlign: "text-bottom",
-                animation: "blink 1s step-end infinite",
+                fontFamily: "var(--font-serif), Georgia, serif",
+                fontSize: "clamp(3.3rem, 7.6vw, 5.8rem)",
+                fontWeight: 600,
+                letterSpacing: "-0.03em",
+                lineHeight: 0.94,
+                color: "var(--text-primary)",
+                marginBottom: 20,
+              }}
+            >
+              <SplitText
+                as="span"
+                text="Kunal"
+                triggerOnScroll={false}
+                delay={0.05}
+                style={{ display: "block" }}
+              />
+              <SplitText
+                as="span"
+                accent="Gupta"
+                triggerOnScroll={false}
+                delay={0.14}
+                style={{ display: "block" }}
+              />
+            </h1>
+
+            {/* Typewriter Role Line */}
+            <div
+              style={{
+                fontFamily: "var(--font-sans), sans-serif",
+                fontSize: "clamp(1.1rem, 2.2vw, 1.45rem)",
+                fontWeight: 500,
+                color: "var(--text-primary)",
+                minHeight: "1.9em",
+                marginBottom: 12,
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+              }}
+            >
+              <span>{text}</span>
+              {!prefersReducedMotion && (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    display: "inline-block",
+                    width: 2,
+                    height: "1.15em",
+                    backgroundColor: "var(--accent)",
+                    animation: "blink 1s step-end infinite",
+                  }}
+                />
+              )}
+            </div>
+
+            <BlurText
+              text="Final-year CS student · 1000+ LeetCode problems in C++ (Top 0.2%) · Engineering full-stack MERN, AI & Three.js products."
+              delay={0.18}
+              style={{
+                fontSize: "1rem",
+                lineHeight: 1.7,
+                color: "var(--text-secondary)",
+                maxWidth: 540,
+                marginBottom: 28,
               }}
             />
-          </motion.p>
 
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            style={{
-              display: "flex",
-              gap: 16,
-              justifyContent: "center",
-              flexWrap: "wrap",
-            }}
-          >
-            <Magnetic>
-              <motion.a
+            {/* Primary CTAs */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 12,
+                marginBottom: 20,
+              }}
+            >
+              <a
                 href="#projects"
                 onClick={(e) => smoothScrollToHash(e, "#projects")}
-                whileHover={{ y: -2, boxShadow: "0 8px 24px rgba(255,90,54,0.3)" }}
-                whileTap={{ scale: 0.97 }}
-                style={{
-                  padding: "12px 28px",
-                  borderRadius: "var(--radius-full)",
-                  backgroundColor: "var(--accent)",
-                  color: "#0A0A0B",
-                  fontWeight: 600,
-                  fontSize: "0.9rem",
-                  display: "inline-block",
-                }}
+                className="btn-editorial-primary"
               >
-                View Projects
-              </motion.a>
-            </Magnetic>
-            <Magnetic>
-              <motion.a
+                Explore Projects <LuArrowRight size={15} />
+              </a>
+              <a
                 href="#contact"
                 onClick={(e) => smoothScrollToHash(e, "#contact")}
-                whileHover={{ y: -2, borderColor: "var(--accent)", color: "var(--accent)" }}
-                whileTap={{ scale: 0.97 }}
-                style={{
-                  padding: "12px 28px",
-                  borderRadius: "var(--radius-full)",
-                  border: "1px solid var(--border)",
-                  color: "var(--text-primary)",
-                  fontWeight: 600,
-                  fontSize: "0.9rem",
-                  display: "inline-block",
-                }}
+                className="btn-editorial-secondary"
               >
                 Get in Touch
-              </motion.a>
-            </Magnetic>
+              </a>
+            </motion.div>
+
+            {/* MotionSites-inspired Interactive Pill Prompts */}
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
+              style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}
+            >
+              <button
+                type="button"
+                className="pill-prompt-btn"
+                onClick={() => window.dispatchEvent(new Event("open-snake-game"))}
+              >
+                <LuGamepad2 size={13} /> Play Snake [game]
+              </button>
+              {!prefersReducedMotion && (
+                <button
+                  type="button"
+                  className="pill-prompt-btn"
+                  onClick={() => window.dispatchEvent(new Event("open-physics-toy"))}
+                >
+                  <LuMagnet size={13} /> Physics Toy [toy]
+                </button>
+              )}
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "6px 12px",
+                  borderRadius: "var(--radius-full)",
+                  background: "var(--success-bg)",
+                  border: "1px solid var(--success-border)",
+                  color: "var(--success)",
+                  fontFamily: "var(--font-mono), monospace",
+                  fontSize: "0.68rem",
+                  fontWeight: 500,
+                }}
+              >
+                <span
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: "50%",
+                    background: "var(--success)",
+                    position: "relative",
+                  }}
+                />
+                Open to opportunities
+              </span>
+            </motion.div>
+          </div>
+
+          {/* Right Column — Interactive 3D Developer Character */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.65, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            style={{ position: "relative" }}
+          >
+            <div
+              className="paper-card"
+              style={{
+                padding: "18px 16px 26px",
+                borderRadius: "var(--radius-xl)",
+                background: "var(--bg-surface)",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 4,
+                  padding: "0 8px",
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono), monospace",
+                    fontSize: "0.66rem",
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                    color: "var(--text-muted)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                  }}
+                >
+                  <LuSparkles size={12} style={{ color: "var(--accent)" }} /> Interactive 3D
+                </span>
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono), monospace",
+                    fontSize: "0.66rem",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  ALWAR, IN · 27.55° N
+                </span>
+              </div>
+
+              <HeroScene />
+            </div>
           </motion.div>
+        </div>
       </div>
 
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.8 }}
-        style={{
-          position: "absolute",
-          bottom: 32,
-          left: "50%",
-          transform: "translateX(-50%)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 8,
-          zIndex: 1,
-        }}
-      >
-        <span
-          style={{
-            fontSize: "0.75rem",
-            color: "var(--text-muted)",
-            letterSpacing: "0.1em",
-          }}
-        >
-          SCROLL
-        </span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-          style={{
-            width: 1,
-            height: 24,
-            backgroundColor: "var(--text-muted)",
-          }}
-        />
-      </motion.div>
-
+      <style jsx global>{`
+        @media (max-width: 920px) {
+          .hero-split-grid {
+            grid-template-columns: 1fr !important;
+            gap: 36px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

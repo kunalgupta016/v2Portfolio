@@ -15,23 +15,27 @@ export default function LenisWrapper({ children }) {
     ).matches;
 
     const lenis = new Lenis({
-      duration: prefersReducedMotion ? 0.1 : 1.2,
+      duration: prefersReducedMotion ? 0.05 : 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smooth: true,
+      smoothWheel: !prefersReducedMotion,
       smoothTouch: false,
+      touchMultiplier: 1.5,
     });
 
     window.lenis = lenis;
 
-    // Keep GSAP's ScrollTrigger in sync with Lenis's virtual scroll instead
-    // of the raw window scroll event.
     lenis.on("scroll", ScrollTrigger.update);
 
     const update = (time) => lenis.raf(time * 1000);
     gsap.ticker.add(update);
     gsap.ticker.lagSmoothing(0);
 
+    const refreshTimeout = setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 250);
+
     return () => {
+      clearTimeout(refreshTimeout);
       window.lenis = null;
       lenis.destroy();
       gsap.ticker.remove(update);

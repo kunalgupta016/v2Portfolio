@@ -10,7 +10,6 @@ import LeetCodeStats from "./components/LeetCodeStats";
 import SectionDivider from "./components/SectionDivider";
 import LoadingScreen from "./components/LoadingScreen";
 
-
 export default function Home() {
   return (
     <>
@@ -28,9 +27,9 @@ export default function Home() {
         <SectionDivider />
         <Skills />
         <SectionDivider />
-        <Achievements />
-        <SectionDivider />
         <LeetCodeStats />
+        <SectionDivider />
+        <Achievements />
         <SectionDivider />
         <ProjectsSection />
         <SectionDivider />

@@ -1,231 +1,301 @@
 "use client";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import CurtainsThumbnail from "./CurtainsThumbnail";
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  LuArrowRight,
+  LuArrowUpRight,
+  LuDownload,
+  LuGlobe,
+  LuMonitor,
+  LuCrosshair,
+} from "react-icons/lu";
+import { usePrefersReducedMotion } from "../../lib/hooks/usePrefersReducedMotion";
+import TiltedCard from "./reactbits/TiltedCard";
+import Stack from "./reactbits/Stack";
 
-// Rendered as a full-width editorial row (image one side, details the
-// other, alternating by index) rather than a grid tile — closer to a
-// catalog/gallery listing than a generic card grid.
-export default function ProjectCard({ project, index = 0, onOpenDetails }) {
-  const thumbnail = project.images?.[0];
+/**
+ * Editorial project card with MotionSites-inspired sticky-stacking depth
+ * on desktop scroll + React Bits TiltedCard & interactive Stack gallery.
+ */
+export default function ProjectCard({
+  project,
+  index = 0,
+  total = 1,
+  onOpenDetails,
+  enableSticky = true,
+}) {
+  // Non-sticky outer slot tracked by useScroll so progress smoothly advances
+  // while the inner card stays pinned at its sticky offset.
+  const slotRef = useRef(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const stickyActive = enableSticky && !prefersReducedMotion;
+
+  const { scrollYProgress } = useScroll({
+    target: slotRef,
+    offset: ["start start", "end start"],
+  });
+
+  const targetScale = Math.max(0.92, 1 - (total - 1 - index) * 0.025);
+  const scale = useTransform(scrollYProgress, [0, 1], [1, targetScale]);
+
+  const images = project.images ?? [];
   const reversed = index % 2 === 1;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className="glass-card project-row"
+    <div
+      ref={slotRef}
+      className={stickyActive ? "project-sticky-slot" : ""}
       style={{
-        display: "flex",
-        flexDirection: reversed ? "row-reverse" : "row",
-        alignItems: "center",
-        gap: 40,
-        padding: 32,
+        position: "relative",
+        minHeight: stickyActive ? "clamp(380px, 52vh, 470px)" : "auto",
+        zIndex: index + 1,
       }}
     >
-      {/* Media */}
-      <div className="project-row-media" style={{ flex: "0 0 44%" }}>
-        {thumbnail ? (
-          <div
-            style={{
-              position: "relative",
-              width: "100%",
-              aspectRatio: "16 / 10",
-              borderRadius: "var(--radius-md)",
-              overflow: "hidden",
-              border: "1px solid var(--border)",
-            }}
-          >
-            <CurtainsThumbnail
-              src={thumbnail}
-              alt={`${project.title} screenshot`}
-            />
-            {onOpenDetails && (
-              <button
-                onClick={onOpenDetails}
-                aria-label={`View details for ${project.title}`}
+      <motion.div
+        className={stickyActive ? "project-sticky-card" : ""}
+        style={{
+          position: stickyActive ? "sticky" : "relative",
+          top: stickyActive ? `calc(84px + ${index * 18}px)` : "auto",
+          scale: stickyActive ? scale : 1,
+          transformOrigin: "top center",
+          willChange: "transform",
+        }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <div
+          className="paper-card project-row"
+          style={{
+            display: "flex",
+            flexDirection: reversed ? "row-reverse" : "row",
+            alignItems: "center",
+            gap: 36,
+            padding: 30,
+          }}
+        >
+          {/* Media: React Bits TiltedCard + Stack (no heavy Curtains WebGL contexts) */}
+          <div className="project-row-media" style={{ flex: "0 0 46%", minWidth: 0 }}>
+            <TiltedCard maxTilt={5} scale={1.01}>
+              {images.length > 0 ? (
+                <Stack
+                  images={images}
+                  title={project.title}
+                  onExpand={onOpenDetails}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: "100%",
+                    aspectRatio: "16 / 10",
+                    borderRadius: "var(--radius-md)",
+                    border: "1px dashed var(--border-hover)",
+                    background: "var(--bg-elevated)",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 10,
+                    padding: 20,
+                    textAlign: "center",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: "50%",
+                      background: "var(--accent-dim)",
+                      border: "1px solid var(--accent-border)",
+                      color: "var(--accent)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <LuCrosshair size={22} />
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-mono), monospace",
+                      fontSize: "0.72rem",
+                      color: "var(--text-primary)",
+                      letterSpacing: "0.08em",
+                      textTransform: "uppercase",
+                    }}
+                  >
+                    OpenCV + MediaPipe Hand Tracking
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "0.78rem",
+                      color: "var(--text-muted)",
+                      maxWidth: 260,
+                    }}
+                  >
+                    Local Python Desktop Executable ({project.fileName})
+                  </div>
+                </div>
+              )}
+            </TiltedCard>
+          </div>
+
+          {/* Details */}
+          <div style={{ flex: 1, position: "relative", minWidth: 0 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: 10,
+              }}
+            >
+              <span
                 style={{
-                  position: "absolute",
-                  top: 10,
-                  right: 10,
-                  width: 34,
-                  height: 34,
-                  borderRadius: "50%",
-                  border: "1px solid rgba(244,239,228,0.25)",
-                  background: "rgba(13,12,10,0.6)",
-                  backdropFilter: "blur(4px)",
-                  color: "var(--text-primary)",
-                  cursor: "pointer",
-                  fontSize: "1rem",
-                  zIndex: 2,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 7,
+                  fontFamily: "var(--font-mono), monospace",
+                  fontSize: "0.7rem",
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  color: "var(--accent)",
                 }}
               >
-                ⤢
-              </button>
-            )}
-          </div>
-        ) : (
-          <div
-            style={{
-              width: "100%",
-              aspectRatio: "16 / 10",
-              borderRadius: "var(--radius-md)",
-              border: "1px dashed var(--border)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: "2rem",
-            }}
-          >
-            🖥️
-          </div>
-        )}
-      </div>
+                {project.type === "download" ? <LuMonitor size={13} /> : <LuGlobe size={13} />}
+                {project.type === "download" ? "Desktop CV App" : "Web Application"}
+              </span>
 
-      {/* Details */}
-      <div style={{ flex: 1, position: "relative", minWidth: 0 }}>
-        <span
-          aria-hidden
-          style={{
-            position: "absolute",
-            top: -36,
-            [reversed ? "right" : "left"]: 0,
-            fontFamily: "var(--font-serif), serif",
-            fontSize: "5rem",
-            fontWeight: 600,
-            color: "var(--border)",
-            lineHeight: 1,
-            userSelect: "none",
-            zIndex: 0,
-          }}
-          className="project-row-index"
-        >
-          {String(index + 1).padStart(2, "0")}
-        </span>
+              <span
+                aria-hidden="true"
+                style={{
+                  fontFamily: "var(--font-serif), Georgia, serif",
+                  fontStyle: "italic",
+                  fontSize: "2.4rem",
+                  fontWeight: 600,
+                  color: "var(--border-hover)",
+                  lineHeight: 1,
+                }}
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            </div>
 
-        <div style={{ position: "relative", zIndex: 1 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-            <span style={{ fontSize: "1.1rem" }}>
-              {project.type === "download" ? "🖥️" : "🌐"}
-            </span>
             <h3
               style={{
-                fontFamily: "var(--font-serif), serif",
-                fontSize: "1.5rem",
+                fontFamily: "var(--font-serif), Georgia, serif",
+                fontSize: "clamp(1.45rem, 2.6vw, 1.9rem)",
                 fontWeight: 600,
                 color: "var(--text-primary)",
+                letterSpacing: "-0.02em",
+                marginBottom: 10,
+                lineHeight: 1.2,
               }}
             >
               {project.title}
             </h3>
-          </div>
 
-          <p
-            style={{
-              fontSize: "0.95rem",
-              color: "var(--text-secondary)",
-              lineHeight: 1.7,
-              marginBottom: 20,
-            }}
-          >
-            {project.description}
-          </p>
+            <p
+              style={{
+                fontSize: "0.94rem",
+                color: "var(--text-secondary)",
+                lineHeight: 1.7,
+                marginBottom: 18,
+              }}
+            >
+              {project.description}
+            </p>
 
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 24 }}>
-            {project.tech.map((tech) => (
-              <span
-                key={tech}
-                style={{
-                  fontSize: "0.75rem",
-                  padding: "4px 12px",
-                  borderRadius: "var(--radius-full)",
-                  backgroundColor: "var(--accent-dim)",
-                  color: "var(--accent)",
-                  fontWeight: 500,
-                }}
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-
-          {project.type === "download" ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <a
-                href={project.downloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "8px 16px",
-                  borderRadius: "var(--radius-full)",
-                  border: "1px solid var(--border)",
-                  fontSize: "0.85rem",
-                  color: "var(--text-primary)",
-                  fontWeight: 500,
-                  transition: "border-color 0.2s, color 0.2s",
-                  width: "fit-content",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = "var(--accent)";
-                  e.currentTarget.style.color = "var(--accent)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = "var(--border)";
-                  e.currentTarget.style.color = "var(--text-primary)";
-                }}
-              >
-                ⬇ Download for {project.os}
-              </a>
-              <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
-                {project.fileName} · ~{project.fileSizeMB}MB · no live demo, runs locally
-              </span>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 7, marginBottom: 22 }}>
+              {project.tech.map((tech) => (
+                <span
+                  key={tech}
+                  style={{
+                    fontFamily: "var(--font-mono), monospace",
+                    fontSize: "0.7rem",
+                    padding: "4px 11px",
+                    borderRadius: "var(--radius-full)",
+                    backgroundColor: "var(--bg-elevated)",
+                    border: "1px solid var(--border)",
+                    color: "var(--text-secondary)",
+                    fontWeight: 500,
+                  }}
+                >
+                  {tech}
+                </span>
+              ))}
             </div>
-          ) : (
-            project.link && (
-              <div className="project-actions">
-                {project.caseStudy && (
-                  <Link
-                    className="project-case-study-link"
-                    href={`/projects/${project.slug}`}
-                  >
-                    Read case study <span aria-hidden="true">↗</span>
-                  </Link>
-                )}
+
+            {project.type === "download" ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <a
-                  className="project-live-link"
-                  href={project.link}
+                  href={project.downloadUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="btn-editorial-secondary"
+                  style={{ width: "fit-content", padding: "9px 18px" }}
                 >
-                  View project <span aria-hidden="true">→</span>
+                  <LuDownload size={14} /> Download for {project.os}
                 </a>
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono), monospace",
+                    fontSize: "0.7rem",
+                    color: "var(--text-muted)",
+                  }}
+                >
+                  {project.fileName} · ~{project.fileSizeMB}MB · runs locally
+                </span>
               </div>
-            )
-          )}
+            ) : (
+              project.link && (
+                <div className="project-actions">
+                  {project.caseStudy && (
+                    <Link
+                      className="project-case-study-link"
+                      href={`/projects/${project.slug}`}
+                    >
+                      Read case study <LuArrowUpRight size={15} />
+                    </Link>
+                  )}
+                  <a
+                    className="project-live-link"
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View project <LuArrowRight size={15} />
+                  </a>
+                </div>
+              )
+            )}
+          </div>
         </div>
-      </div>
+      </motion.div>
 
       <style jsx global>{`
-        @media (max-width: 780px) {
+        @media (max-width: 860px) {
+          .project-sticky-slot {
+            min-height: auto !important;
+          }
+          .project-sticky-card {
+            position: relative !important;
+            top: auto !important;
+            transform: none !important;
+          }
           .project-row {
             flex-direction: column !important;
             padding: 20px !important;
-            gap: 24px !important;
+            gap: 22px !important;
           }
           .project-row-media {
             flex: 1 1 auto !important;
             width: 100%;
           }
-          .project-row-index {
-            display: none;
-          }
         }
       `}</style>
-    </motion.div>
+    </div>
   );
 }

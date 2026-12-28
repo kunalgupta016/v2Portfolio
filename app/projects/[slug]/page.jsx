@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { LuArrowLeft, LuArrowUpRight, LuArrowRight } from "react-icons/lu";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 import { getCaseStudy, getCaseStudySlugs } from "../../../lib/caseStudies";
@@ -38,7 +39,7 @@ export default async function ProjectCaseStudyPage({ params }) {
       <main className="case-study-page">
         <div className="case-study-shell">
           <Link className="case-study-back" href="/#projects">
-            <span aria-hidden="true">←</span> Back to selected work
+            <LuArrowLeft size={14} /> Back to selected work
           </Link>
 
           <header className="case-study-hero">
@@ -59,7 +60,7 @@ export default async function ProjectCaseStudyPage({ params }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Visit live project <span aria-hidden="true">↗</span>
+                Visit live project <LuArrowUpRight size={15} />
               </a>
               <a
                 className="case-study-secondary-action"
@@ -67,7 +68,7 @@ export default async function ProjectCaseStudyPage({ params }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                View source on GitHub <span aria-hidden="true">↗</span>
+                View source on GitHub <LuArrowUpRight size={15} />
               </a>
             </div>
           </header>
@@ -109,10 +110,7 @@ export default async function ProjectCaseStudyPage({ params }) {
                     </div>
                   </div>
                   {index < project.architecture.length - 1 && (
-                    <span
-                      className="architecture-arrow"
-                      aria-hidden="true"
-                    >
+                    <span className="architecture-arrow" aria-hidden="true">
                       →
                     </span>
                   )}
@@ -130,7 +128,12 @@ export default async function ProjectCaseStudyPage({ params }) {
           <footer className="case-study-footer">
             <span className="glow-dot" />
             <p>Built with curiosity, iteration, and a lot of learning.</p>
-            <Link href="/#projects">Explore more projects →</Link>
+            <Link
+              href="/#projects"
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              Explore more projects <LuArrowRight size={14} />
+            </Link>
           </footer>
         </div>
       </main>
