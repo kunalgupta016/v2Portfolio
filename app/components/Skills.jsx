@@ -69,7 +69,7 @@ export default function Skills() {
             borderBottom: "1px solid var(--border)",
           }}
         >
-          <ScrollVelocity baseVelocity={14}>
+          <ScrollVelocity baseVelocity={3.2}>
             {allSkills.map((skill) => (
               <div
                 key={skill.name}
