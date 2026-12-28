@@ -18,7 +18,7 @@ export default function Footer() {
       className="section-tone-a"
       style={{
         borderTop: "1px solid var(--border)",
-        padding: "32px 24px 104px",
+        padding: "32px 24px 40px",
       }}
     >
       <div

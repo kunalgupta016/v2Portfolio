@@ -73,7 +73,7 @@ export default function HeroScene() {
     if (!materialRef.current) return;
     const isDark = theme === "dark";
     materialRef.current.color.setHex(isDark ? 0xea580c : 0xc2410c);
-    materialRef.current.opacity = isDark ? 0.85 : 0.42;
+    materialRef.current.opacity = isDark ? 0.42 : 0.26;
     materialRef.current.blending = isDark
       ? THREE.AdditiveBlending
       : THREE.NormalBlending;
@@ -122,9 +122,9 @@ export default function HeroScene() {
     const isDark = themeRef.current === "dark";
     const material = new THREE.PointsMaterial({
       color: isDark ? 0xea580c : 0xc2410c,
-      size: 0.032,
+      size: 0.03,
       transparent: true,
-      opacity: isDark ? 0.85 : 0.42,
+      opacity: isDark ? 0.42 : 0.26,
       sizeAttenuation: true,
       blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
       depthWrite: false,
@@ -164,7 +164,7 @@ export default function HeroScene() {
 
       sampled.forEach((p, i) => {
         formed[i * 3] = p.x * scaleX;
-        formed[i * 3 + 1] = p.y * scaleY;
+        formed[i * 3 + 1] = p.y * scaleY + 0.48;
         formed[i * 3 + 2] = (Math.random() - 0.5) * 0.4;
       });
       applyScatter();

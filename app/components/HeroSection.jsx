@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { LuArrowRight, LuGamepad2, LuMagnet } from "react-icons/lu";
+import { LuArrowRight } from "react-icons/lu";
 import { smoothScrollToHash } from "../../lib/smoothScrollTo";
 import { usePrefersReducedMotion } from "../../lib/hooks/usePrefersReducedMotion";
 import SplitText from "./reactbits/SplitText";
@@ -62,7 +62,7 @@ export default function HeroSection() {
 
     const ctx = gsap.context(() => {
       gsap.to(contentRef.current, {
-        yPercent: -18,
+        yPercent: -16,
         opacity: 0.25,
         ease: "none",
         scrollTrigger: {
@@ -87,7 +87,7 @@ export default function HeroSection() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "112px 24px 80px",
+        padding: "116px 24px 96px",
         position: "relative",
         overflow: "hidden",
       }}
@@ -101,18 +101,22 @@ export default function HeroSection() {
           position: "relative",
           zIndex: 1,
           textAlign: "center",
-          maxWidth: 760,
+          maxWidth: 700,
           margin: "0 auto",
+          padding: "28px 24px",
+          borderRadius: "var(--radius-xl)",
+          background:
+            "radial-gradient(ellipse at center, var(--bg) 38%, transparent 100%)",
         }}
       >
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="eyebrow"
-          style={{ justifyContent: "center" }}
+          style={{ justifyContent: "center", marginBottom: 14 }}
         >
-          ( 00 ) — Portfolio / 2026
+          Portfolio · 2026
         </motion.div>
 
         <SplitText
@@ -123,22 +127,22 @@ export default function HeroSection() {
           delay={0.08}
           style={{
             fontFamily: "var(--font-serif), Georgia, serif",
-            fontSize: "clamp(3.2rem, 8vw, 6rem)",
+            fontSize: "clamp(3.2rem, 8vw, 5.8rem)",
             fontWeight: 600,
             letterSpacing: "-0.03em",
-            lineHeight: 0.98,
+            lineHeight: 1.0,
             color: "var(--text-primary)",
-            marginBottom: 18,
+            marginBottom: 16,
           }}
         />
 
         <div
           style={{
             fontFamily: "var(--font-sans), sans-serif",
-            fontSize: "clamp(1.1rem, 2.2vw, 1.45rem)",
+            fontSize: "clamp(1.08rem, 2.1vw, 1.38rem)",
             fontWeight: 500,
             color: "var(--text-primary)",
-            minHeight: "1.9em",
+            minHeight: "1.8em",
             marginBottom: 12,
             display: "flex",
             alignItems: "center",
@@ -153,7 +157,7 @@ export default function HeroSection() {
               style={{
                 display: "inline-block",
                 width: 2,
-                height: "1.15em",
+                height: "1.1em",
                 backgroundColor: "var(--accent)",
                 animation: "blink 1s step-end infinite",
               }}
@@ -165,16 +169,16 @@ export default function HeroSection() {
           text="Final-year CS student · 1000+ LeetCode problems in C++ (Top 0.2%) · Engineering full-stack MERN, AI & Three.js products."
           delay={0.18}
           style={{
-            fontSize: "1rem",
+            fontSize: "0.98rem",
             lineHeight: 1.7,
             color: "var(--text-secondary)",
-            maxWidth: 580,
-            margin: "0 auto 28px",
+            maxWidth: 540,
+            margin: "0 auto 30px",
           }}
         />
 
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.26, ease: [0.16, 1, 0.3, 1] }}
           style={{
@@ -182,7 +186,6 @@ export default function HeroSection() {
             flexWrap: "wrap",
             justifyContent: "center",
             gap: 12,
-            marginBottom: 20,
           }}
         >
           <a
@@ -200,36 +203,6 @@ export default function HeroSection() {
             Get in Touch
           </a>
         </motion.div>
-
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.36, ease: [0.16, 1, 0.3, 1] }}
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            gap: 8,
-            alignItems: "center",
-          }}
-        >
-          <button
-            type="button"
-            className="pill-prompt-btn"
-            onClick={() => window.dispatchEvent(new Event("open-snake-game"))}
-          >
-            <LuGamepad2 size={13} /> Play Snake [game]
-          </button>
-          {!prefersReducedMotion && (
-            <button
-              type="button"
-              className="pill-prompt-btn"
-              onClick={() => window.dispatchEvent(new Event("open-physics-toy"))}
-            >
-              <LuMagnet size={13} /> Physics Toy [toy]
-            </button>
-          )}
-        </motion.div>
       </div>
 
       {/* Scroll Indicator */}
@@ -239,7 +212,7 @@ export default function HeroSection() {
         transition={{ delay: 1.0, duration: 0.6 }}
         style={{
           position: "absolute",
-          bottom: 28,
+          bottom: 24,
           left: "50%",
           transform: "translateX(-50%)",
           display: "flex",
@@ -252,7 +225,7 @@ export default function HeroSection() {
         <span
           style={{
             fontFamily: "var(--font-mono), monospace",
-            fontSize: "0.68rem",
+            fontSize: "0.66rem",
             color: "var(--text-muted)",
             letterSpacing: "0.14em",
           }}
@@ -264,7 +237,7 @@ export default function HeroSection() {
           transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
           style={{
             width: 1,
-            height: 22,
+            height: 20,
             backgroundColor: "var(--accent)",
           }}
         />

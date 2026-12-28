@@ -1,22 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { usePathname, useRouter } from "next/navigation";
-import {
-  LuHouse,
-  LuBriefcase,
-  LuBookOpen,
-  LuGamepad2,
-  LuMagnet,
-  LuSun,
-  LuMoon,
-  LuX,
-} from "react-icons/lu";
+import { LuX } from "react-icons/lu";
 import SnakeGame from "./SnakeGame";
-import Dock from "./reactbits/Dock";
-import { useTheme } from "./ThemeProvider";
 import { usePrefersReducedMotion } from "../../lib/hooks/usePrefersReducedMotion";
-import { smoothScrollToHash } from "../../lib/smoothScrollTo";
 
 const PhysicsPlayground = dynamic(() => import("./PhysicsPlayground"), {
   ssr: false,
@@ -25,11 +12,8 @@ const PhysicsPlayground = dynamic(() => import("./PhysicsPlayground"), {
 export default function EasterEggShell({ children }) {
   const [showGame, setShowGame] = useState(false);
   const [showPhysics, setShowPhysics] = useState(false);
-  const [inputBuffer, setInputBuffer] = useState("");
+  const [, setInputBuffer] = useState("");
   const prefersReducedMotion = usePrefersReducedMotion();
-  const { theme, toggleTheme } = useTheme();
-  const pathname = usePathname();
-  const router = useRouter();
 
   useEffect(() => {
     const secretCode = "game";
@@ -81,60 +65,9 @@ export default function EasterEggShell({ children }) {
     };
   }, [showGame, showPhysics]);
 
-  const jumpTo = (hash) => {
-    if (pathname !== "/") {
-      router.push(`/${hash}`);
-      return;
-    }
-    smoothScrollToHash({ preventDefault: () => {} }, hash);
-  };
-
-  const dockItems = [
-    {
-      label: "Home",
-      icon: <LuHouse size={18} />,
-      onClick: () => jumpTo("#home"),
-    },
-    {
-      label: "Projects",
-      icon: <LuBriefcase size={18} />,
-      onClick: () => jumpTo("#projects"),
-    },
-    {
-      label: "Blogs",
-      icon: <LuBookOpen size={18} />,
-      active: pathname?.startsWith("/blogs"),
-      onClick: () => router.push("/blogs"),
-    },
-    { divider: true },
-    {
-      label: "Play Snake (type 'game')",
-      icon: <LuGamepad2 size={18} />,
-      onClick: () => setShowGame(true),
-    },
-    ...(!prefersReducedMotion
-      ? [
-          {
-            label: "Physics Toy (type 'toy')",
-            icon: <LuMagnet size={18} />,
-            onClick: () => setShowPhysics(true),
-          },
-        ]
-      : []),
-    { divider: true },
-    {
-      label: `Switch to ${theme === "light" ? "Dark" : "Light"} Mode`,
-      icon: theme === "light" ? <LuMoon size={18} /> : <LuSun size={18} />,
-      onClick: toggleTheme,
-    },
-  ];
-
   return (
     <>
       {children}
-
-      {/* Sleek React Bits Bottom Dock */}
-      {!showGame && !showPhysics && <Dock items={dockItems} />}
 
       {/* Snake Modal (Warm Editorial Styled) */}
       {showGame && (

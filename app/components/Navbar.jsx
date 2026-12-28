@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { LuSun, LuMoon, LuArrowUpRight, LuMenu, LuX } from "react-icons/lu";
+import { LuSun, LuMoon, LuArrowUpRight, LuMenu, LuX, LuGamepad2 } from "react-icons/lu";
 import { smoothScrollToHash } from "../../lib/smoothScrollTo";
 import { profile } from "../../lib/data/profile";
 import { useTheme } from "./ThemeProvider";
@@ -124,8 +124,30 @@ export default function Navbar() {
           ))}
         </div>
 
-        {/* Right Controls: Theme Toggle + Resume CTA + Mobile Menu */}
+        {/* Right Controls: Snake Easter Egg + Theme Toggle + Resume CTA + Mobile Menu */}
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("open-snake-game"))}
+            aria-label="Play Snake Game"
+            title="Play Snake (or type 'game')"
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: "50%",
+              border: "1px solid var(--border)",
+              background: "var(--bg-surface)",
+              color: "var(--text-primary)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+              transition: "border-color 0.2s ease, transform 0.2s ease",
+            }}
+          >
+            <LuGamepad2 size={15} />
+          </button>
+
           <button
             type="button"
             onClick={toggleTheme}
